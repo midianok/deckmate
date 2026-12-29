@@ -1,0 +1,8 @@
+.DS_Store
+.env
+.env.*
+__pycache__/
+node_modules/
+/build/
+/decky-plugin/dist/
+/decky-plugin/browser-dist/

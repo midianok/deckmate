@@ -1,0 +1,70 @@
+version: '3'
+
+tasks:
+  dev:
+    desc: Start the local browser harness and Go core
+    cmds:
+      - bash scripts/dev.sh
+
+  test:
+    desc: Run Go unit tests and the Python bridge smoke test
+    cmds:
+      - task: test:backend
+      - python3 scripts/smoke-bridge.py build/local/deckmate-core
+
+  test:backend:
+    internal: true
+    dir: backend
+    cmds:
+      - go test ./...
+      - mkdir -p ../build/local
+      - go build -o ../build/local/deckmate-core ./cmd/deckmate-core
+
+  lint:
+    desc: Check Go formatting, Go vet, and TypeScript types
+    cmds:
+      - task: lint:backend
+      - task: lint:frontend
+
+  lint:backend:
+    internal: true
+    dir: backend
+    cmds:
+      - test -z "$(gofmt -l .)"
+      - go vet ./...
+
+  lint:frontend:
+    internal: true
+    dir: decky-plugin
+    cmds:
+      - pnpm typecheck
+
+  build:
+    desc: Build the Linux core, Decky frontend, and browser assets
+    cmds:
+      - task: build:backend
+      - task: build:frontend
+
+  build:backend:
+    desc: Cross-compile deckmate-core for Linux amd64
+    dir: backend
+    env:
+      CGO_ENABLED: '0'
+      GOOS: linux
+      GOARCH: amd64
+    cmds:
+      - mkdir -p ../build/linux-amd64
+      - go build -trimpath -ldflags='-s -w' -o ../build/linux-amd64/deckmate-core ./cmd/deckmate-core
+
+  build:frontend:
+    desc: Build the Decky frontend and browser assets
+    dir: decky-plugin
+    cmds:
+      - pnpm build
+      - pnpm build:browser
+
+  package:
+    desc: Build and verify a local Decky plugin archive
+    cmds:
+      - task: build
+      - python3 scripts/package.py
