@@ -13,6 +13,8 @@ task dev
 
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173) and press **Check core version**. The expected result is `Hello from deckmate-core v0.1.0!`. Press Ctrl+C in the terminal to stop both local processes. Vite reloads frontend changes during development. Rerun `task dev` after Go changes.
 
+`task dev` builds the host binaries in `build/local/`. The `deckmate-dev` launcher starts the core and Vite and streams their output to the terminal.
+
 ## Check and build
 
 Run the checks and build from the repository root. The bridge integration test in `task test` uses Python 3.9+ to run Decky's Python entry point.

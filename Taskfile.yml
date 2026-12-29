@@ -3,8 +3,17 @@ version: '3'
 tasks:
   dev:
     desc: Start the local browser harness and Go core
+    interactive: true
     cmds:
-      - node decky-plugin/dev.mjs
+      - task: build:dev
+      - ./build/local/deckmate-dev
+
+  build:dev:
+    internal: true
+    dir: backend
+    cmds:
+      - mkdir -p ../build/local
+      - go build -o ../build/local/ ./cmd/deckmate-core ./cmd/deckmate-dev
 
   test:
     desc: Run Go unit tests and the Decky bridge integration test
