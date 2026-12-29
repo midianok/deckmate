@@ -36,10 +36,10 @@ Suggested repository layout (adapt to official Decky template rather than forcin
 backend/cmd/deckmate-core/
 backend/internal/{agent,providers,routing,steam,library,recommendations,memory,audio,storage,transport}/
 backend/migrations/
-decky-plugin/                 # official Decky template-based package
+decky-plugin/                 # Decky frontend and plugin manifest
+decky-main/                   # Python bridge packaged as main.py
 contracts/                    # versioned IPC schemas
 fixtures/                     # synthetic/redacted test data
-scripts/
 docs/adr/
 docs/platform/
 .github/workflows/
@@ -84,7 +84,7 @@ Cache metadata by AppID, source, timestamp and schema version. Use local search/
 
 ## Development workflow
 Primary workstation: macOS. Target: Steam Deck OLED, stable SteamOS and Decky initially. Develop locally with mock Steam adapters; use real hardware for integration validation.
-- Provide Taskfile tasks: dev, test, lint, build, build:backend, build:frontend, deploy, deploy:frontend, deploy:backend, logs, debug, package, rollback. Implement incrementally; document actual behavior.
+- Provide Taskfile tasks: dev, test, lint, build, build:backend, build:frontend, deploy, deploy:frontend, deploy:backend, logs, debug, package, rollback. Use npm for frontend dependencies and scripts. Implement incrementally; document actual behavior.
 - Configure SSH host alias `steamdeck` externally; no hardcoded IP, passwords or keys. Use rsync/SSH to stage builds and perform controlled reloads. Preserve user data and previous working build; do not overwrite active binaries in place.
 - Go release build candidate: `CGO_ENABLED=0 GOOS=linux GOARCH=amd64 go build -trimpath -ldflags='-s -w' -o deckmate-core ./cmd/deckmate-core` (run from backend). Debug build: omit stripping, use `-gcflags='all=-N -l'`.
 - Debug Go locally or via Delve on target through SSH tunnel; bind debugger to loopback. Debug frontend via browser DevTools and Steam CEF remote debugging when supported. Discover actual CEF port and Decky service name rather than hardcoding assumptions.

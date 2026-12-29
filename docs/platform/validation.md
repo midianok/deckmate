@@ -7,7 +7,7 @@
 
 ## Workstation checks
 
-Run `task lint`, `task test`, and `task package`. The bridge smoke test replaces the Decky module with a local stub, starts a real Go process, calls `get_version()`, then checks shutdown and socket cleanup over two load cycles. Run the browser demo from the [README](../../README.md) to check the shared version panel with the local core.
+Run `task lint`, `task test`, and `task package`. The Go integration test uses Python to load the Decky bridge with a local stub. It verifies the real Go process, `get_version()`, shutdown, and socket cleanup over two load cycles. Run the browser demo from the [README](../../README.md) to check the shared version panel with the local core.
 
 The Phase 0 smoke checks ran on macOS ARM64 with Go 1.27.5, Python 3.14 and Node.js 25.9. Chrome at 1280×800 displayed the version after keyboard activation, showed an unavailable status on a simulated HTTP error, and recovered on retry. The bridge completed both load cycles. The Linux amd64 executable was verified as a statically linked ELF and the local ZIP passed its integrity check.
 

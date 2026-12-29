@@ -24,10 +24,7 @@ jobs:
         with:
           node-version: '24'
           package-manager-cache: false
-      - uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v5
-        with:
-          package_json_file: decky-plugin/package.json
-      - run: pnpm --dir decky-plugin install --frozen-lockfile
+      - run: npm --prefix decky-plugin ci
       - run: |
           go install github.com/go-task/task/v3/cmd/task@v3.45.5
           echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"

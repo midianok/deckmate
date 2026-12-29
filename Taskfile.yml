@@ -4,40 +4,31 @@ tasks:
   dev:
     desc: Start the local browser harness and Go core
     cmds:
-      - bash scripts/dev.sh
+      - node decky-plugin/dev.mjs
 
   test:
-    desc: Run Go unit tests and the Python bridge smoke test
-    cmds:
-      - task: test:backend
-      - python3 scripts/smoke-bridge.py build/local/deckmate-core
-
-  test:backend:
-    internal: true
+    desc: Run Go unit tests and the Decky bridge integration test
     dir: backend
     cmds:
-      - go test ./...
-      - mkdir -p ../build/local
-      - go build -o ../build/local/deckmate-core ./cmd/deckmate-core
+      - go test -count=1 -tags=integration ./...
 
   lint:
     desc: Check Go formatting, Go vet, and TypeScript types
     cmds:
       - task: lint:backend
-      - task: lint:frontend
+      - npm --prefix decky-plugin run typecheck
 
   lint:backend:
     internal: true
     dir: backend
     cmds:
-      - test -z "$(gofmt -l .)"
-      - go vet ./...
-
-  lint:frontend:
-    internal: true
-    dir: decky-plugin
-    cmds:
-      - pnpm typecheck
+      - |
+        unformatted="$(gofmt -l .)" || exit
+        if [ -n "$unformatted" ]; then
+          printf '%s\n' "$unformatted"
+          exit 1
+        fi
+      - go vet -tags=integration ./...
 
   build:
     desc: Build the Linux core, Decky frontend, and browser assets
@@ -57,14 +48,15 @@ tasks:
       - go build -trimpath -ldflags='-s -w' -o ../build/linux-amd64/deckmate-core ./cmd/deckmate-core
 
   build:frontend:
-    desc: Build the Decky frontend and browser assets
+    desc: Build the Decky frontend and browser assets with npm
     dir: decky-plugin
     cmds:
-      - pnpm build
-      - pnpm build:browser
+      - npm run build
+      - npm run build:browser
 
   package:
     desc: Build and verify a local Decky plugin archive
+    dir: backend
     cmds:
       - task: build
-      - python3 scripts/package.py
+      - go run ./cmd/deckmate-package ..
